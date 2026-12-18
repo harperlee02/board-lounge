@@ -4,7 +4,7 @@ import { SITE } from '@/lib/site';
 
 export const metadata = {
   title: { default: SITE.name, template: `%s · ${SITE.name}` },
-  description: `${SITE.tagline}. 넘버 코드, 타일 러미, 요트 다이스, 리버시, 오목을 봇이나 친구와 웹에서 바로.`,
+  description: `${SITE.tagline}. 원탁의 배신자, 궁정의 거짓말, 넘버 코드, 저택의 비밀 등 13가지 보드게임을 봇이나 친구와 웹에서 바로.`,
   openGraph: { title: SITE.name, description: SITE.tagline, locale: 'ko_KR', type: 'website' },
 };
 

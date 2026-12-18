@@ -2,14 +2,22 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRoom, getNick } from '@/lib/room';
-import { GAMES } from '@/lib/games/index.js';
+import { GAMES, waitingOf } from '@/lib/games/index.js';
 import Coda from './games/Coda';
 import Rummi from './games/Rummi';
 import Yacht from './games/Yacht';
 import Reversi from './games/Reversi';
 import Omok from './games/Omok';
+import Coup from './games/Coup';
+import Liar from './games/Liar';
+import Gems from './games/Gems';
+import Avalon from './games/Avalon';
+import Clue from './games/Clue';
+import Mine from './games/Mine';
+import Dream from './games/Dream';
+import Sketch from './games/Sketch';
 
-const UIS = { coda: Coda, rummi: Rummi, yacht: Yacht, reversi: Reversi, omok: Omok };
+const UIS = { coda: Coda, rummi: Rummi, yacht: Yacht, reversi: Reversi, omok: Omok, coup: Coup, liar: Liar, gems: Gems, avalon: Avalon, clue: Clue, mine: Mine, dream: Dream, sketch: Sketch };
 
 function Notice({ title, children }) {
   return (
@@ -63,7 +71,7 @@ function Lobby({ R, code }) {
 
       {isHost ? (
         <div className="row left">
-          <button className="btn ghost" disabled={full} onClick={hostOps.addBot}>봇 추가</button>
+          {!G.noBots && <button className="btn ghost" disabled={full} onClick={hostOps.addBot}>봇 추가</button>}
           <button className="btn" disabled={room.seats.length < need} onClick={hostOps.start}>
             {room.seats.length < need ? `${need}명부터 시작할 수 있어요` : '게임 시작'}
           </button>
@@ -90,6 +98,7 @@ export default function RoomView({ code, local, gameId, bots }) {
   const { room, status, mySeat, isHost, act, error, hostOps } = R;
 
   if (status === 'nogame') return <Notice title="없는 게임이에요" />;
+  if (status === 'nobots') return <Notice title="이 게임은 친구와만 할 수 있어요"><p className="muted">봇이 그림을 그릴 수 없어서 혼자하기가 없어요. 방을 만들어 친구를 초대해 주세요.</p></Notice>;
   if (status === 'nosb') return (
     <Notice title="온라인 대전이 아직 설정되지 않았어요">
       <p className="muted">사이트 운영자가 Supabase 연결값(환경변수)을 넣으면 방 만들기가 켜져요. 그동안은 혼자하기로 즐길 수 있어요.</p>
@@ -109,6 +118,14 @@ export default function RoomView({ code, local, gameId, bots }) {
   const names = room.seats.map((x, k) => (k === mySeat && !local ? `${x.name} (나)` : x.name));
   const winners = (s.winners || []).map(w => room.seats[w]?.name);
   const iWon = s.winners?.includes(mySeat);
+  const wait = waitingOf(G, s);
+  const myTurn = wait.includes(mySeat);
+  let turnText = '게임 종료';
+  if (!s.over) {
+    if (myTurn) turnText = wait.length > 1 ? `내가 고를 차례예요 (${wait.length}명 남음)` : '내 차례예요';
+    else if (wait.length === 1) turnText = `${room.seats[wait[0]]?.name} 차례`;
+    else turnText = `${wait.length}명이 고르는 중…`;
+  }
 
   return (
     <div className="play">
@@ -123,9 +140,26 @@ export default function RoomView({ code, local, gameId, bots }) {
         </div>
       </div>
 
+      {s.over && (
+        <div className="result">
+          <div>
+            <p className="eyebrow">{iWon && room.game !== 'sketch' ? '승리!' : '게임 종료'}</p>
+            <h2>{room.game === 'sketch' ? '그림책 완성!' : !winners.length ? '승자 없음' : winners.length > 1 ? `${winners.length > 3 ? winners.slice(0, 3).join(', ') + ' 외' : winners.join(', ')} 승리` : `${winners[0]} 승리`}</h2>
+            <p className="muted">{G.summary(s)}</p>
+          </div>
+          {isHost ? (
+            <div className="row">
+              <button className="btn" onClick={hostOps.rematch}>한 판 더</button>
+              {!local && <button className="btn ghost" onClick={hostOps.toLobby}>대기실로</button>}
+              <Link className="btn ghost" href="/">다른 게임</Link>
+            </div>
+          ) : <p className="muted">방장이 다음 판을 준비하고 있어요</p>}
+        </div>
+      )}
+
       <div className="players">
         {room.seats.map((x, k) => (
-          <div key={x.pid} className={`pl${k === s.turn && !s.over ? ' cur' : ''}${k === mySeat ? ' me' : ''}`}>
+          <div key={x.pid} className={`pl${wait.includes(k) ? ' cur' : ''}${k === mySeat ? ' me' : ''}`}>
             <span className={`swatch s${k}`} />
             <b>{x.name}{x.bot ? ' · 봇' : ''}</b>
             <span className="pl-score">{G.score(s, k)}</span>
@@ -134,30 +168,14 @@ export default function RoomView({ code, local, gameId, bots }) {
       </div>
 
       <p className="turn" aria-live="polite">
-        {s.over ? '게임 종료' : s.turn === mySeat ? '내 차례예요' : `${room.seats[s.turn]?.name} 차례`}
+        {turnText}
         {s.msg ? ` · ${s.msg}` : ''}
         {mySeat < 0 && ' · 관전 중'}
       </p>
       {error && <p className="err" role="alert">{error}</p>}
 
       <div className="stage">
-        <UI s={s} me={mySeat} act={act} names={names} />
-        {s.over && (
-          <div className="result">
-            <div>
-              <p className="eyebrow">{iWon ? '승리!' : '게임 종료'}</p>
-              <h2>{winners.length > 1 ? `${winners.join(', ')} 공동 1위` : `${winners[0] ?? '?'} 승리`}</h2>
-              <p className="muted">{G.summary(s)}</p>
-              {isHost ? (
-                <div className="row">
-                  <button className="btn" onClick={hostOps.rematch}>한 판 더</button>
-                  {!local && <button className="btn ghost" onClick={hostOps.toLobby}>대기실로</button>}
-                  <Link className="btn ghost" href="/">다른 게임</Link>
-                </div>
-              ) : <p className="muted">방장이 다음 판을 준비하고 있어요</p>}
-            </div>
-          </div>
-        )}
+        <UI s={s} me={mySeat} act={act} names={names} myTurn={myTurn} wait={wait} />
       </div>
     </div>
   );

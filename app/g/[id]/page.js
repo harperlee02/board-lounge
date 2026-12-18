@@ -25,7 +25,7 @@ export default async function GamePage({ params }) {
         </div>
         <div className="ghead-art"><Art id={g.id} /></div>
       </section>
-      <StartPanel game={{ id: g.id, players: g.players }} />
+      <StartPanel game={{ id: g.id, players: g.players, noBots: !!g.noBots }} />
       <section className="rules">
         <h2>규칙</h2>
         <ol>{g.rules.map((r, k) => <li key={k}>{r}</li>)}</ol>

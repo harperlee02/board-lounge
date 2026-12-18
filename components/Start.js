@@ -21,10 +21,10 @@ export function JoinBox() {
 export function StartPanel({ game }) {
   const router = useRouter();
   const [name, setName] = useState('');
-  const [bots, setBots] = useState(1);
-  useEffect(() => setName(getNick()), []);
   const maxBots = game.players[1] - 1;
   const minBots = Math.max(0, game.players[0] - 1);
+  const [bots, setBots] = useState(Math.max(1, minBots));
+  useEffect(() => setName(getNick()), []);
 
   function create() {
     const n = name.trim() || '방장';
@@ -36,7 +36,7 @@ export function StartPanel({ game }) {
 
   return (
     <div className="start">
-      <div className="start-box">
+      {!game.noBots && <div className="start-box">
         <h2>혼자하기</h2>
         <p className="muted">봇과 바로 한 판. 인터넷 연결만 있으면 돼요.</p>
         {maxBots > minBots && (
@@ -47,10 +47,10 @@ export function StartPanel({ game }) {
           </div>
         )}
         <button className="btn" onClick={() => { if (name.trim()) setNick(name.trim()); router.push(`/solo/${game.id}?bots=${Math.max(minBots, Math.min(bots, maxBots))}`); }}>혼자 시작</button>
-      </div>
+      </div>}
       <div className="start-box">
         <h2>친구와 하기</h2>
-        <p className="muted">방을 만들고 링크를 보내면 친구가 로그인 없이 들어와요. 빈자리는 봇으로 채울 수 있어요.</p>
+        <p className="muted">방을 만들고 링크를 보내면 친구가 로그인 없이 들어와요.{game.noBots ? ` 사람 ${game.players[0]}명 이상이 필요해요.` : ' 빈자리는 봇으로 채울 수 있어요.'}</p>
         <input id="host-nick" value={name} maxLength={12} onChange={e => setName(e.target.value)} placeholder="내 닉네임" aria-label="내 닉네임" />
         <button className="btn" disabled={!supabase} onClick={create}>방 만들기</button>
         {!supabase && <p className="muted small">온라인 대전 서버가 아직 연결되지 않았어요 (배포 가이드 2단계).</p>}
