@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRoom, getNick } from '@/lib/room';
+import { useRoom, getNick, takeAutoJoin } from '@/lib/room';
 import { GAMES, waitingOf } from '@/lib/games/index.js';
 import Coda from './games/Coda';
 import Rummi from './games/Rummi';
@@ -44,12 +44,25 @@ function Lobby({ R, code }) {
   const [name, setName] = useState(getNick());
   const full = room.seats.length >= G.players[1];
   const need = Math.max(2, G.players[0]);
+  const tried = useRef(false);
+  // 랜덤 매칭·공개방 목록에서 들어오면 닉네임으로 바로 참가
+  useEffect(() => {
+    if (tried.current || isHost || mySeat >= 0 || full) return;
+    tried.current = true;
+    const nick = getNick();
+    if (takeAutoJoin(code) && nick) join(nick);
+  }, [isHost, mySeat, full, code, join]);
   return (
     <div className="lobby">
       <p className="eyebrow">{G.name} · 대기실</p>
       <h1>방 코드 <span className="code">{code}</span></h1>
       <p className="muted">친구에게 링크를 보내거나 방 코드를 알려주세요. {G.players[0] === G.players[1] ? `${G.players[0]}명` : `${Math.max(2, G.players[0])}~${G.players[1]}명`}이 할 수 있어요.</p>
-      <div className="row left"><CopyLink /></div>
+      <div className="row left">
+        <CopyLink />
+        {isHost && <button className={`btn ghost${room.public ? ' on' : ''}`} onClick={() => hostOps.setPublic(!room.public)}>{room.public ? '공개방 켜짐 · 끄기' : '비공개 · 공개방으로 열기'}</button>}
+        {!isHost && room.public && <span className="chip">공개방</span>}
+      </div>
+      {room.public && <p className="muted small">홈의 "지금 열린 방" 목록과 랜덤 매칭에 이 방이 보여요. 방장이 이 페이지를 닫으면 목록에서 사라져요.</p>}
 
       <ul className="seats">
         {Array.from({ length: G.players[1] }, (_, k) => {

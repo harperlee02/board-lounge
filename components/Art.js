@@ -25,7 +25,7 @@ export default function Art({ id }) {
     <svg viewBox="0 0 200 120" aria-hidden="true">
       <circle cx="100" cy="62" r="40" fill="#5a3a22" stroke="#e7b54c" strokeWidth="3" />
       {Array.from({ length: 7 }, (_, k) => { const a = (k / 7) * Math.PI * 2; return <circle key={k} cx={100 + Math.cos(a) * 52} cy={62 + Math.sin(a) * 44} r="9" fill={k === 2 ? '#d6334a' : '#f5efe2'} />; })}
-      <path d="M100 40 v36 M90 50 h20" stroke="#e7b54c" strokeWidth="4" />
+      <path d="M80 72 L84 48 L94 60 L100 44 L106 60 L116 48 L120 72Z" fill="#e7b54c" /><rect x="80" y="72" width="40" height="7" rx="2" fill="#e7b54c" />
     </svg>
   );
   if (id === 'clue') return (

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { makeCode, markHost, getNick, setNick } from '@/lib/room';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
 export function JoinBox() {
@@ -21,6 +22,7 @@ export function JoinBox() {
 export function StartPanel({ game }) {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [pub, setPub] = useState(false);
   const maxBots = game.players[1] - 1;
   const minBots = Math.max(0, game.players[0] - 1);
   const [bots, setBots] = useState(Math.max(1, minBots));
@@ -30,7 +32,7 @@ export function StartPanel({ game }) {
     const n = name.trim() || '방장';
     setNick(n);
     const code = makeCode();
-    markHost(code, game.id);
+    markHost(code, game.id, pub);
     router.push(`/r/${code}`);
   }
 
@@ -52,7 +54,11 @@ export function StartPanel({ game }) {
         <h2>친구와 하기</h2>
         <p className="muted">방을 만들고 링크를 보내면 친구가 로그인 없이 들어와요.{game.noBots ? ` 사람 ${game.players[0]}명 이상이 필요해요.` : ' 빈자리는 봇으로 채울 수 있어요.'}</p>
         <input id="host-nick" value={name} maxLength={12} onChange={e => setName(e.target.value)} placeholder="내 닉네임" aria-label="내 닉네임" />
-        <button className="btn" disabled={!supabase} onClick={create}>방 만들기</button>
+        <label className="check"><input type="checkbox" id="pub" checked={pub} onChange={e => setPub(e.target.checked)} /> 공개방으로 만들기 <small className="muted">(모르는 사람도 목록에서 보고 들어올 수 있어요)</small></label>
+        <div className="row left">
+          <button className="btn" disabled={!supabase} onClick={create}>방 만들기</button>
+          <Link className={`btn ghost${supabase ? '' : ' off'}`} href={`/match/${game.id}`} onClick={() => name.trim() && setNick(name.trim())}>랜덤 매칭</Link>
+        </div>
         {!supabase && <p className="muted small">온라인 대전 서버가 아직 연결되지 않았어요 (배포 가이드 2단계).</p>}
       </div>
     </div>

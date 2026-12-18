@@ -3,6 +3,7 @@ import { LIST, GAMES, CATEGORIES } from '@/lib/games/index.js';
 import { SITE } from '@/lib/site';
 import Art from '@/components/Art';
 import { JoinBox } from '@/components/Start';
+import OpenRooms from '@/components/OpenRooms';
 
 export default function Home() {
   return (
@@ -20,6 +21,8 @@ export default function Home() {
           <div className="felt"><Art id="coda" /><Art id="yacht" /></div>
         </div>
       </section>
+
+      <OpenRooms />
 
       <section id="games" className="games">
         <h2>게임 고르기</h2>

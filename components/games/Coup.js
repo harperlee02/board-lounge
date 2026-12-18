@@ -93,7 +93,7 @@ export default function Coup({ s, me, act, names, myTurn }) {
         </div>
       )}
 
-      <ol className="log">{[...s.log].reverse().map((t, i) => <li key={i}>{t}</li>)}</ol>
+      {s.log.length > 0 && <ol className="log">{[...s.log].reverse().map((t, i) => <li key={i}>{t}</li>)}</ol>}
     </div>
   );
 }
